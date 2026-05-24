@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nisbath Sitheen - Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --key-num-bg: #334155;
+            --key-num-text: #f8fafc;
+            --key-op-bg: #0ea5e9;
+            --key-op-text: #ffffff;
+            --key-act-bg: #64748b;
+            --key-act-text: #ffffff;
+            --row-bg: #0f172a;
+            --highlight: #38bdf8;
+            --border-color: #334155;
+            --modal-bg: rgba(15, 23, 42, 0.8);
+            --menu-hover: #334155;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #e2e8f0;
+            --container-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --key-num-bg: #f1f5f9;
+            --key-num-text: #0f172a;
+            --key-op-bg: #0284c7;
+            --key-op-text: #ffffff;
+            --key-act-bg: #cbd5e1;
+            --key-act-text: #0f172a;
+            --row-bg: #f8fafc;
+            --highlight: #0284c7;
+            --border-color: #e2e8f0;
+            --modal-bg: rgba(0, 0, 0, 0.5);
+            --menu-hover: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; transition: background-color 0.3s, color 0.3s; }
+
+        body { 
+            font-family: 'Noto Sans Malayalam', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--container-bg);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row;
+                max-width: 900px;
+                height: 85vh;
+                border-radius: 20px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+                border: 1px solid var(--border-color);
+                overflow: hidden;
+            }
+        }
+
+        .display-area {
+            flex: 1.2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background: var(--bg-color);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .display-area { border-right: 1px solid var(--border-color); }
+        }
+
+        /* Header & 3-Dot Menu Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .header-spacer { width: 24px; } /* To keep title centered */
+
+        .header-title { 
+            font-weight: 600; 
+            font-size: 18px; 
+            color: var(--highlight); 
+            text-align: center;
+            flex: 1;
+        }
+
+        .menu-container { position: relative; }
+
+        .three-dot-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 5px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 10px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            min-width: 160px;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show { display: flex; }
+
+        .menu-item {
+            padding: 12px 16px;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover { background: var(--menu-hover); }
+
+        .control-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--container-bg);
+            flex-shrink: 0;
+        }
+
+        .rows-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: center;
+            background: var(--row-bg);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            width: 100%;
+            overflow: hidden;
+            cursor: text; 
+        }
+
+        .calc-row.active {
+            border-color: var(--highlight);
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
+        }
+
+        .row-op { 
+            color: var(--highlight); 
+            margin-right: 10px; 
+            font-weight: bold; 
+            width: 20px; 
+            font-size: 20px; 
+            flex-shrink: 0; 
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .row-input-wrapper {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            margin-right: 10px;
+        }
+
+        input.row-val { 
+            letter-spacing: 2px; 
+            font-size: 20px; 
+            font-weight: 500;
+            transition: font-size 0.15s ease;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            width: 100%;
+            caret-color: var(--highlight); 
+        }
+
+        .unit-select {
+            background: var(--container-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-family: 'Noto Sans Malayalam', sans-serif;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .result-box {
+            margin-top: auto;
+            text-align: right;
+            padding: 20px 0 10px 0;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        
+        .result-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: var(--container-bg);
+            border: 1px solid var(--highlight);
+            color: var(--highlight);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+        }
+
+        .badge span {
+            font-family: 'Noto Sans Malayalam', sans-serif;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: 5px;
+            font-weight: normal;
+        }
+
+        /* Keypad Area */
+        .keypad-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .key-btn {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .key-btn:active { transform: scale(0.95); }
+
+        .btn-num { background: var(--key-num-bg); color: var(--key-num-text); }
+        .btn-op { background: var(--key-op-bg); color: var(--key-op-text); font-size: 28px; font-weight: bold; }
+        .btn-act { background: var(--key-act-bg); color: var(--key-act-text); font-weight: bold; font-size: 20px;}
+        
+        .btn-zero { grid-column: span 2; aspect-ratio: auto; border-radius: 30px; justify-content: center; }
+
+        /* Modal / History */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-bg);
+            display: none; justify-content: center; align-items: center; z-index: 10000;
+        }
+
+        .modal-content {
+            background: var(--container-bg);
+            width: 90%; max-width: 500px; max-height: 80vh;
+            border-radius: 16px; padding: 20px;
+            display: flex; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;
+        }
+        
+        .modal-header h3 { font-size: 18px; color: var(--highlight); }
+        
+        .close-btn { background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
+
+        .history-list {
+            flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .history-item {
+            background: var(--row-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);
+        }
+        .hist-equation { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
+        .hist-result { font-weight: bold; font-size: 15px; color: var(--text-main); display: flex; flex-wrap: wrap; gap: 5px;}
+
+        .clear-btn {
+            background: #ef4444; color: white; border: none; padding: 10px;
+            border-radius: 8px; margin-top: 15px; cursor: pointer; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div class="display-area" id="displayArea">
+        <div class="header">
+            <div class="header-spacer"></div>
+            <div class="header-title">Nisbath Sitheen</div>
+            <div class="menu-container">
+                <button class="three-dot-btn" onclick="toggleMenu(event)">⋮</button>
+                <div class="dropdown-menu" id="mainMenu">
+                    <div class="menu-item" onclick="showHistory(); toggleMenu(event);">History</div>
+                    <div class="menu-item" onclick="toggleTheme(); toggleMenu(event);">Theme</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rows-container" id="rowsContainer"></div>
+        
+        <div class="result-box">
+            <div style="font-size: 14px; color: var(--text-muted);">Answer:</div>
+            <div class="result-badges" id="resultDisplay">
+                <span style="color:var(--text-muted); font-size:16px;">ടൈപ്പ് ചെയ്തു തുടങ്ങുക...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-area">
+        <div class="keypad-area">
+            <div class="keypad">
+                <button class="key-btn btn-act" onclick="clearAll()">AC</button>
+                <button class="key-btn btn-act" onclick="backspace()">⌫</button>
+                <button class="key-btn btn-act" onclick="typeChar(':')" style="font-size:32px;">:</button>
+                <button class="key-btn btn-op" onclick="pressOperator('div', '÷')">÷</button>
+
+                <button class="key-btn btn-num" onclick="typeChar('7')">7</button>
+                <button class="key-btn btn-num" onclick="typeChar('8')">8</button>
+                <button class="key-btn btn-num" onclick="typeChar('9')">9</button>
+                <button class="key-btn btn-op" onclick="pressOperator('mul', '×')">×</button>
+
+                <button class="key-btn btn-num" onclick="typeChar('4')">4</button>
+                <button class="key-btn btn-num" onclick="typeChar('5')">5</button>
+                <button class="key-btn btn-num" onclick="typeChar('6')">6</button>
+                <button class="key-btn btn-op" onclick="pressOperator('sub', '-')">-</button>
+
+                <button class="key-btn btn-num" onclick="typeChar('1')">1</button>
+                <button class="key-btn btn-num" onclick="typeChar('2')">2</button>
+                <button class="key-btn btn-num" onclick="typeChar('3')">3</button>
+                <button class="key-btn btn-op" onclick="pressOperator('add', '+')">+</button>
+
+                <button class="key-btn btn-num btn-zero" onclick="typeChar('0')">0</button>
+                <button class="key-btn btn-num" onclick="typeChar('00')">00</button>
+                <button class="key-btn btn-op" onclick="saveToHistory()">=</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="historyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>History</h3>
+            <button class="close-btn" onclick="closeHistory()">✕</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+    </div>
+</div>
+
+<script>
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.setAttribute('data-theme', 'light');
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        body.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    }
+
+    // 3-Dot Menu Toggle Function
+    function toggleMenu(event) {
+        event.stopPropagation();
+        document.getElementById('mainMenu').classList.toggle('show');
+    }
+
+    // Close menu when clicking outside
+    window.onclick = function(event) {
+        if (!event.target.matches('.three-dot-btn')) {
+            var dropdowns = document.getElementsByClassName("dropdown-menu");
+            for (var i = 0; i < dropdowns.length; i++) {
+                var openDropdown = dropdowns[i];
+                if (openDropdown.classList.contains('show')) {
+                    openDropdown.classList.remove('show');
+                }
+            }
+        }
+    }
+
+    const unitNames = [
+        "M10", "M9", "M8", "M7", "M6", "M5", "M4", "M3", "M2", "M1", 
+        "ദറജ", "ദഖീഖ", "ഥാനിയ", "ഥാലിഥ", "റാബിഅ", 
+        "ഖാമിസ", "സാദിസ", "സാബിഅ", "ഥാമിന", "താസിഅ", "ആശിറ"
+    ];
+    
+    const BASE_DEGREE_SCALE = 60n ** 10n; 
+    let rowCount = 0;
+    let activeRowId = null;
+    let historyData = JSON.parse(localStorage.getItem('calcHistory')) || [];
+
+    const unitOptionsHTML = unitNames.map((name, index) => {
+        let isSelected = (index === 10) ? 'selected' : ''; 
+        return `<option value="${index}" ${isSelected}>${name}</option>`;
+    }).join('');
+
+    window.onload = function() {
+        createRow('add', '', true);
+        
+        document.querySelectorAll('.key-btn').forEach(btn => {
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault(); 
+            });
+        });
+    };
+
+    function createRow(opCode, opSymbol, isFirst = false) {
+        rowCount++;
+        const rowId = 'row-' + rowCount;
+        const container = document.getElementById('rowsContainer');
+        
+        const div = document.createElement('div');
+        div.className = 'calc-row';
+        div.id = rowId;
+        div.dataset.op = isFirst ? 'add' : opCode;
+        
+        div.onclick = (e) => { 
+            if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') {
+                setActiveRow(rowId, true); 
+            } else {
+                setActiveRow(rowId, false);
+            }
+        };
+
+        div.innerHTML = `
+            <div class="row-op" id="op-${rowId}">${isFirst ? '' : opSymbol}</div>
+            <div class="row-input-wrapper">
+                <input type="text" class="row-val" id="val-${rowId}" onfocus="setActiveRow('${rowId}', false)" autocomplete="off">
+            </div>
+            <select class="unit-select" id="unit-${rowId}" onchange="calculate()">
+                ${unitOptionsHTML}
+            </select>
+        `;
+        
+        container.appendChild(div);
+        setActiveRow(rowId);
+        scrollToBottom();
+    }
+    
+    function setActiveRow(rowId, preventFocus = false) {
+        document.querySelectorAll('.calc-row').forEach(el => el.classList.remove('active'));
+        const row = document.getElementById(rowId);
+        if(row) {
+            row.classList.add('active');
+            activeRowId = rowId;
+            const input = document.getElementById('val-' + rowId);
+            if (!preventFocus && input && document.activeElement !== input) {
+                input.focus();
+            }
+        }
+    }
+
+    function adjustFontSize(rowId) {
+        const input = document.getElementById('val-' + rowId);
+        if (!input) return;
+        
+        let len = input.value.length;
+        if (len > 14) {
+            input.style.fontSize = "14px";
+        } else if (len > 8) {
+            input.style.fontSize = "16px";
+        } else {
+            input.style.fontSize = "20px";
+        }
+    }
+
+    function typeChar(char) {
+        if (!activeRowId) return;
+        const input = document.getElementById('val-' + activeRowId);
+        input.focus(); 
+        
+        let currentText = input.value;
+        let start = input.selectionStart;
+        let end = input.selectionEnd;
+
+        if (char === ':') {
+            if (currentText.length === 0 || currentText[start - 1] === ':') return;
+            input.value = currentText.substring(0, start) + ':' + currentText.substring(end);
+            input.setSelectionRange(start + 1, start + 1);
+        } else {
+            let textBeforeCaret = currentText.substring(0, start);
+            let textAfterCaret = currentText.substring(end);
+            
+            if (start === currentText.length) {
+                let toAdd = char;
+                for (let i = 0; i < toAdd.length; i++) {
+                    let d = toAdd[i];
+                    textBeforeCaret += d;
+                    let lastCol = textBeforeCaret.lastIndexOf(':');
+                    let seg = lastCol === -1 ? textBeforeCaret : textBeforeCaret.substring(lastCol + 1);
+                    if (seg.length === 2) {
+                        textBeforeCaret += ':';
+                    }
+                }
+                input.value = textBeforeCaret + textAfterCaret;
+                let newPos = textBeforeCaret.length;
+                input.setSelectionRange(newPos, newPos);
+            } else {
+                input.value = textBeforeCaret + char + textAfterCaret;
+                let newPos = start + char.length;
+                input.setSelectionRange(newPos, newPos);
+            }
+        }
+        
+        adjustFontSize(activeRowId);
+        calculate();
+        
+        setTimeout(() => {
+            if (input.selectionStart === input.value.length) {
+                input.scrollLeft = input.scrollWidth;
+            }
+        }, 10);
+        
+        scrollToBottom();
+    }
+
+    function backspace() {
+        if (!activeRowId) return;
+        const input = document.getElementById('val-' + activeRowId);
+        input.focus();
+        
+        let currentText = input.value;
+        let start = input.selectionStart;
+        let end = input.selectionEnd;
+        
+        if (start !== end) {
+            input.value = currentText.substring(0, start) + currentText.substring(end);
+            input.setSelectionRange(start, start);
+        } else if (start > 0) {
+            if (currentText[start - 1] === ':') {
+                input.value = currentText.substring(0, start - 2) + currentText.substring(start);
+                input.setSelectionRange(start - 2, start - 2);
+            } else {
+                input.value = currentText.substring(0, start - 1) + currentText.substring(start);
+                input.setSelectionRange(start - 1, start - 1);
+            }
+        } else {
+            const row = document.getElementById(activeRowId);
+            if (row.previousElementSibling && row.previousElementSibling.classList.contains('calc-row')) {
+                const prevId = row.previousElementSibling.id;
+                row.remove();
+                setActiveRow(prevId);
+                const prevInput = document.getElementById('val-' + prevId);
+                let len = prevInput.value.length;
+                prevInput.setSelectionRange(len, len);
+            }
+        }
+        
+        adjustFontSize(activeRowId);
+        calculate();
+        
+        setTimeout(() => {
+            if (input.selectionStart === input.value.length) {
+                input.scrollLeft = input.scrollWidth;
+            }
+        }, 10);
+        
+        scrollToBottom();
+    }
+
+    function clearAll() {
+        document.getElementById('rowsContainer').innerHTML = '';
+        rowCount = 0;
+        createRow('add', '', true);
+        document.getElementById('resultDisplay').innerHTML = '<span style="color:var(--text-muted); font-size:16px;">ടൈപ്പ് ചെയ്തു തുടങ്ങുക...</span>';
+    }
+
+    function pressOperator(opCode, opSymbol) {
+        if (!activeRowId) return;
+        const input = document.getElementById('val-' + activeRowId);
+        input.focus();
+        
+        if (input.value === "") {
+            const row = document.getElementById(activeRowId);
+            const opDiv = document.getElementById('op-' + activeRowId);
+            if(opDiv.innerText !== '') { 
+                row.dataset.op = opCode;
+                opDiv.innerText = opSymbol;
+            }
+        } else {
+            createRow(opCode, opSymbol);
+        }
+        calculate();
+    }
+
+    function scrollToBottom() {
+        const display = document.getElementById('displayArea');
+        display.scrollTop = display.scrollHeight;
+    }
+
+    function saveToHistory() {
+        calculate(); 
+        const rows = document.querySelectorAll('.calc-row');
+        if (rows.length === 0) return;
+
+        let equationText = "";
+        rows.forEach(row => {
+            let op = document.getElementById('op-' + row.id).innerText;
+            let val = document.getElementById('val-' + row.id).value;
+            let unitSelect = document.getElementById('unit-' + row.id);
+            let unit = unitSelect.options[unitSelect.selectedIndex].text;
+            
+            if (val) { equationText += `${op} ${val} ${unit} <br>`; }
+        });
+
+        let resultHtml = document.getElementById('resultDisplay').innerHTML;
+        
+        if (equationText && !resultHtml.includes("ടൈപ്പ് ചെയ്തു തുടങ്ങുക")) {
+            historyData.unshift({ equation: equationText, result: resultHtml });
+            if(historyData.length > 20) historyData.pop(); 
+            localStorage.setItem('calcHistory', JSON.stringify(historyData));
+        }
+    }
+
+    function showHistory() {
+        const list = document.getElementById('historyList');
+        list.innerHTML = "";
+        
+        if(historyData.length === 0) {
+            list.innerHTML = "<div style='text-align:center; color:var(--text-muted);'>Empty</div>";
+        } else {
+            historyData.forEach(item => {
+                list.innerHTML += `
+                    <div class="history-item">
+                        <div class="hist-equation">${item.equation}</div>
+                        <div class="hist-result">= ${item.result}</div>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById('historyModal').style.display = 'flex';
+    }
+
+    function closeHistory() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+
+    function clearHistory() {
+        historyData = [];
+        localStorage.removeItem('calcHistory');
+        showHistory();
+    }
+
+    document.addEventListener('keydown', function(event) {
+        const key = event.key;
+        
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        
+        if (key.length === 1) {
+            if (/[0-9]/.test(key)) { 
+                event.preventDefault(); 
+                typeChar(key); 
+            } else if (key === ':') { 
+                event.preventDefault(); 
+                typeChar(':'); 
+            } else if (['+', '-', '*', 'x', '/'].includes(key)) { 
+                event.preventDefault(); 
+                if (key === '+') pressOperator('add', '+'); 
+                else if (key === '-') pressOperator('sub', '-'); 
+                else if (key === '*' || key === 'x') pressOperator('mul', '×'); 
+                else if (key === '/') pressOperator('div', '÷'); 
+            } else if (key === '=') { 
+                event.preventDefault(); saveToHistory(); 
+            } else {
+                event.preventDefault();
+            }
+            return; 
+        }
+
+        if (key === 'Enter') { 
+            event.preventDefault(); saveToHistory(); 
+        } else if (key === 'Backspace') { 
+            event.preventDefault(); backspace(); 
+        } else if (key === 'Escape' || key === 'Delete') { 
+            event.preventDefault(); clearAll(); closeHistory(); 
+        }
+    });
+
+    function parseInputToSmallestUnit(str, startIndex) {
+        if (!str || str.trim() === "") return 0n;
+        let parts = str.split(':').map(val => Math.floor(Number(val) || 0));
+        let total = 0n;
+        for (let i = 0; i < parts.length; i++) {
+            let actualIndex = startIndex + i; 
+            if (actualIndex > 20) break;
+            let power = 20 - actualIndex; 
+            let bigVal = BigInt(parts[i]);
+            let multiplier = 60n ** BigInt(power);
+            total += bigVal * multiplier;
+        }
+        return total;
+    }
+
+    function formatResult(totalSmallest) {
+        if (totalSmallest === 0n) return "<div class='badge'>0 <span>ദറജ</span></div>";
+        
+        let isNegative = totalSmallest < 0n;
+        if (isNegative) totalSmallest = -totalSmallest; 
+
+        let results = Array(21).fill(0);
+        let remaining = totalSmallest;
+
+        for (let i = 20; i >= 0; i--) {
+            results[i] = Number(remaining % 60n);
+            remaining = remaining / 60n; 
+        }
+
+        let firstNonZero = -1;
+        let lastNonZero = -1;
+        
+        for (let i = 0; i < 21; i++) {
+            if (results[i] !== 0) {
+                if (firstNonZero === -1) firstNonZero = i;
+                lastNonZero = i;
+            }
+        }
+
+        if (firstNonZero === -1) return "<div class='badge'>0 <span>ദറജ</span></div>";
+
+        let displayHtml = "";
+        if (isNegative) displayHtml += "<div style='color:#ef4444; width:100%; text-align:right; font-weight:bold; margin-bottom:5px;'>- (മൈനസ്)</div>";
+
+        for (let i = firstNonZero; i <= lastNonZero; i++) {
+            displayHtml += `<div class="badge">${results[i]} <span>${unitNames[i]}</span></div>`;
+        }
+
+        return displayHtml;
+    }
+
+    function calculate() {
+        const rows = document.querySelectorAll('.calc-row');
+        if (rows.length === 0) return;
+
+        let totalValue = 0n;
+        let hasValidInput = false;
+
+        for (let i = 0; i < rows.length; i++) {
+            let row = rows[i];
+            let op = row.dataset.op;
+            let inputField = document.getElementById('val-' + row.id);
+            let valStr = inputField ? inputField.value : "";
+            let startIndex = parseInt(document.getElementById('unit-' + row.id).value); 
+            
+            if(!valStr) continue;
+            hasValidInput = true;
+
+            let currentValue = parseInputToSmallestUnit(valStr, startIndex);
+
+            if (op === 'add') { totalValue += currentValue; } 
+            else if (op === 'sub') { totalValue -= currentValue; } 
+            else if (op === 'mul') { totalValue = (totalValue * currentValue) / BASE_DEGREE_SCALE; } 
+            else if (op === 'div') {
+                if (currentValue === 0n) {
+                    document.getElementById('resultDisplay').innerHTML = "<span style='color:#ef4444;'>പൂജ്യം കൊണ്ട് ഹരിക്കാൻ കഴിയില്ല!</span>";
+                    return;
+                }
+                totalValue = (totalValue * BASE_DEGREE_SCALE) / currentValue;
+            }
+        }
+
+        if(hasValidInput) {
+            document.getElementById('resultDisplay').innerHTML = formatResult(totalValue);
+        } else {
+            document.getElementById('resultDisplay').innerHTML = '<span style="color:var(--text-muted); font-size:16px;">ടൈപ്പ് ചെയ്തു തുടങ്ങുക...</span>';
+        }
+    }
+</script>
+
+</body>
+</html>
